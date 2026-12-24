@@ -1,0 +1,2197 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PHYSICS LAB - Don't Just Learn Physics. Experiment With It.</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        lab: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            800: '#115e59',
+                            900: '#134e4a',
+                            dark: '#0a0f1d',
+                            card: '#111827',
+                            cardLight: '#ffffff',
+                            accent: '#38bdf8',
+                            neon: '#00f2fe'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts & FontAwesome Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom Modern Styling for Lab Canvas, HUD & AI Studio -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Custom scrollbar for desktop preview */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #0d9488;
+            border-radius: 4px;
+        }
+
+        /* Glowing HUD effects */
+        .glow-cyan {
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.35);
+        }
+        .glow-teal {
+            box-shadow: 0 0 15px rgba(20, 184, 166, 0.35);
+        }
+        .glow-purple {
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.35);
+        }
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .light .glass-panel {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+        }
+
+        /* Custom styled Range Inputs for Precise Touch Sliders */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]:focus {
+            outline: none;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: #1e293b;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .light input[type=range]::-webkit-slider-runnable-track {
+            background: #e2e8f0;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            background: #00f2fe;
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.6);
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -7px;
+        }
+
+        /* Touch target button utilities */
+        .touch-btn {
+            min-height: 44px;
+            min-width: 44px;
+        }
+
+        /* AI Message Code styling */
+        .ai-code-block {
+            font-family: 'JetBrains Mono', monospace;
+            background: #0a0f1d;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            padding: 8px 12px;
+            border-radius: 8px;
+            color: #38bdf8;
+            margin: 6px 0;
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-lab-dark text-slate-100 min-h-screen flex flex-col pb-20 md:pb-0 transition-colors duration-200">
+
+    <!-- TOP HEADER -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center space-x-3 cursor-pointer" onclick="navigateTo('home')">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-500 to-cyan-400 flex items-center justify-center text-slate-900 font-extrabold text-xl shadow-lg glow-teal">
+                <i class="fa-solid fa-atom animate-spin-slow"></i>
+            </div>
+            <div>
+                <h1 class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-teal-400 to-cyan-300 bg-clip-text text-transparent">
+                    PHYSICS LAB
+                </h1>
+                <p class="text-[10px] text-slate-400 font-medium tracking-wider uppercase hidden sm:block">
+                    Interactive Virtual Simulator
+                </p>
+            </div>
+        </div>
+
+        <!-- Quick Header Controls -->
+        <div class="flex items-center space-x-2">
+            <button onclick="openSearchModal()" class="touch-btn px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center space-x-2 border border-slate-700 transition">
+                <i class="fa-solid fa-magnifying-glass text-teal-400"></i>
+                <span class="text-xs font-medium hidden sm:inline">Search...</span>
+            </button>
+            <button onclick="toggleTheme()" class="touch-btn w-10 h-10 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-teal-400 flex items-center justify-center border border-slate-700 transition" title="Toggle Theme">
+                <i id="theme-icon" class="fa-solid fa-moon"></i>
+            </button>
+            
+            <!-- Global Dedicated PHYSICS AI Button -->
+            <button onclick="openAiAssistant()" class="touch-btn px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 via-teal-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 font-bold text-xs flex items-center space-x-2 shadow-lg glow-cyan transition transform active:scale-95">
+                <i class="fa-solid fa-robot text-slate-950 text-sm animate-bounce"></i>
+                <span>🤖 ASK PHYSICS AI</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT ROUTER CONTAINER -->
+    <main id="app-container" class="flex-1 w-full max-w-7xl mx-auto p-4 md:p-6">
+        
+        <!-- ==================== PAGE: HOME ==================== -->
+        <section id="view-home" class="space-y-8">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-teal-950/40 to-slate-900 border border-teal-500/20 p-6 md:p-10 shadow-2xl">
+                <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-teal-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="relative z-10 max-w-2xl space-y-4">
+                    <span class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-300 text-xs font-semibold">
+                        <i class="fa-solid fa-flask-vial"></i> Virtual Interactive Physics
+                    </span>
+                    <h2 class="text-3xl md:text-5xl font-extrabold tracking-tight text-white leading-tight">
+                        Don't just learn physics. <span class="bg-gradient-to-r from-teal-400 to-cyan-300 bg-clip-text text-transparent">Experiment with it.</span>
+                    </h2>
+                    <p class="text-slate-300 text-sm md:text-base leading-relaxed">
+                        Explore core physical phenomena through real-time interactive canvas simulations, live telemetry metrics, and our simulation-aware intelligent tutor, <strong>PHYSICS AI</strong>.
+                    </p>
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <button onclick="navigateTo('labs')" class="touch-btn px-6 py-3 rounded-2xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm flex items-center space-x-2 shadow-lg shadow-teal-500/20 transition transform active:scale-95">
+                            <i class="fa-solid fa-compass"></i>
+                            <span>EXPLORE LABS</span>
+                        </button>
+                        <button onclick="navigateTo('ai')" class="touch-btn px-6 py-3 rounded-2xl bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-white font-bold text-sm border border-cyan-400/30 flex items-center space-x-2 transition transform active:scale-95 shadow-lg">
+                            <i class="fa-solid fa-robot text-cyan-300"></i>
+                            <span>LAUNCH PHYSICS AI HUB</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PHYSICS AI Interactive Banner Callout -->
+            <div class="p-6 rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950/60 to-slate-900 border border-indigo-500/30 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl relative overflow-hidden">
+                <div class="space-y-2 max-w-xl">
+                    <div class="inline-flex items-center space-x-2 px-2.5 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 text-[11px] font-bold uppercase tracking-wider">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Intelligent Assistant
+                    </div>
+                    <h3 class="text-xl font-extrabold text-white">PHYSICS AI: Ask. Experiment. Understand.</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        PHYSICS AI reads your live simulation parameters (velocity, angle, forces, telemetry) in real time to explain what's happening, suggest experiment hypotheses, provide step-by-step hints, or challenge your understanding.
+                    </p>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+                    <button onclick="navigateTo('ai')" class="px-5 py-3 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg shadow-indigo-500/20 flex-shrink-0 transition text-center">
+                        Open AI Studio
+                    </button>
+                    <button onclick="openAiAssistant('Explain why changing velocity changes range')" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-indigo-300 font-semibold text-xs border border-indigo-500/30 flex-shrink-0 transition text-center">
+                        Ask Live AI
+                    </button>
+                </div>
+            </div>
+
+            <!-- Major Physics Categories Grid -->
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-shapes text-teal-400"></i>
+                        <span>Explore Domains</span>
+                    </h3>
+                    <button onclick="navigateTo('labs')" class="text-xs font-semibold text-teal-400 hover:text-teal-300 flex items-center space-x-1">
+                        <span>View All</span>
+                        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                    </button>
+                </div>
+                <div id="category-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Featured Interactive Simulations Section -->
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+                            <i class="fa-solid fa-star text-yellow-400"></i>
+                            <span>Featured Simulations</span>
+                        </h3>
+                        <p class="text-xs text-slate-400">Hands-on virtual lab apparatus ready for testing</p>
+                    </div>
+                </div>
+                <div id="featured-simulations-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Cards rendered via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PAGE: LABS (CATALOG) ==================== -->
+        <section id="view-labs" class="hidden space-y-6">
+            <div class="space-y-2">
+                <h2 class="text-2xl font-bold text-white">Laboratory Catalog</h2>
+                <p class="text-slate-400 text-xs">Select a domain or physics topic to enter the interactive workspace.</p>
+            </div>
+
+            <!-- Category Filter Tabs -->
+            <div id="labs-filter-bar" class="flex items-center space-x-2 overflow-x-auto pb-2 scrollbar-none">
+                <!-- Dynamically built filter buttons -->
+            </div>
+
+            <!-- Simulations Grid -->
+            <div id="all-simulations-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Cards rendered dynamically -->
+            </div>
+        </section>
+
+        <!-- ==================== PAGE: SIMULATION WORKSPACE ==================== -->
+        <section id="view-simulation" class="hidden space-y-6">
+            <!-- Simulation Header Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 p-4 rounded-2xl border border-slate-800">
+                <div class="flex items-center space-x-3">
+                    <button onclick="navigateTo('labs')" class="touch-btn w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center border border-slate-700">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <h2 id="sim-title" class="text-xl font-bold text-white">Projectile Motion</h2>
+                            <span id="sim-difficulty-badge" class="px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 text-[10px] font-semibold">Beginner</span>
+                        </div>
+                        <p id="sim-category-subtitle" class="text-xs text-slate-400">Mechanics Laboratory</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-2">
+                    <button id="favorite-toggle-btn" onclick="toggleFavoriteCurrentSim()" class="touch-btn px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 text-xs font-medium flex items-center space-x-1.5 hover:text-red-400 transition">
+                        <i class="fa-regular fa-heart"></i>
+                        <span id="fav-btn-label">Save</span>
+                    </button>
+                    
+                    <!-- Dedicated Simulation AI Ask Button -->
+                    <button onclick="openAiAssistant()" class="touch-btn px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-slate-950 text-xs font-bold flex items-center space-x-1.5 shadow-md glow-cyan transition">
+                        <i class="fa-solid fa-robot text-slate-950"></i>
+                        <span>Ask AI About This</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Challenge Active Notice Box -->
+            <div id="challenge-banner" class="hidden p-4 rounded-2xl bg-cyan-950/80 border border-cyan-500/50 flex flex-wrap items-center justify-between gap-3 animate-fade-in">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 rounded-lg bg-cyan-500 text-slate-950 flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-flag-checkered"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-bold text-cyan-200">Active Challenge Target</h4>
+                        <p id="challenge-goal-text" class="text-xs text-slate-300">Adjust parameters so projectile lands beyond 45 meters!</p>
+                    </div>
+                </div>
+                <div id="challenge-status" class="text-xs font-bold px-3 py-1 rounded-lg bg-slate-800 text-yellow-400 border border-yellow-500/30">
+                    In Progress
+                </div>
+            </div>
+
+            <!-- SIMULATION CANVAS & REAL-TIME HUD WORKSPACE -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Main Canvas Column -->
+                <div class="lg:col-span-2 space-y-4">
+                    <div class="relative w-full rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 shadow-2xl">
+                        <!-- Canvas Container -->
+                        <canvas id="sim-canvas" class="w-full h-[320px] sm:h-[400px] md:h-[450px] block cursor-crosshair touch-none"></canvas>
+                        
+                        <!-- Overlay Canvas HUD Indicators -->
+                        <div class="absolute top-3 left-3 bg-slate-900/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-700/60 text-[11px] font-mono text-cyan-300 flex items-center space-x-3">
+                            <span><i class="fa-solid fa-clock text-slate-400 mr-1"></i>t: <span id="hud-time">0.00</span>s</span>
+                            <span><i class="fa-solid fa-gauge text-slate-400 mr-1"></i><span id="hud-fps">60</span> FPS</span>
+                        </div>
+
+                        <!-- Canvas Interactive Touch Overlay Helper -->
+                        <div class="absolute bottom-3 right-3 text-[10px] text-slate-400 bg-slate-900/80 px-2.5 py-1 rounded-lg border border-slate-800">
+                            <i class="fa-solid fa-hand-pointer mr-1 text-teal-400"></i> Touch & drag canvas to interact
+                        </div>
+                    </div>
+
+                    <!-- Simulation Control Buttons Bar -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 p-3 rounded-2xl border border-slate-800">
+                        <div class="flex items-center space-x-2">
+                            <button id="sim-play-btn" onclick="togglePlayPause()" class="touch-btn px-4 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs flex items-center space-x-2 shadow-md">
+                                <i class="fa-solid fa-play"></i>
+                                <span id="sim-play-label">START</span>
+                            </button>
+                            <button onclick="resetSimulation()" class="touch-btn px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 flex items-center space-x-1.5">
+                                <i class="fa-solid fa-rotate-left"></i>
+                                <span>RESET</span>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center space-x-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs">
+                            <button onclick="setSpeed(0.25)" class="speed-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white font-mono">0.25x</button>
+                            <button onclick="setSpeed(1.0)" class="speed-btn px-2.5 py-1 rounded-lg bg-teal-500/20 text-teal-300 font-bold font-mono">1.0x</button>
+                            <button onclick="setSpeed(2.0)" class="speed-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white font-mono">2.0x</button>
+                        </div>
+                    </div>
+
+                    <!-- Live Telemetry Data Cards -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
+                            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Position X / Y</span>
+                            <div class="text-sm font-mono font-bold text-cyan-300 mt-1" id="data-pos">0.0m / 0.0m</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
+                            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Velocity (v)</span>
+                            <div class="text-sm font-mono font-bold text-teal-300 mt-1" id="data-velocity">0.0 m/s</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
+                            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Total Energy</span>
+                            <div class="text-sm font-mono font-bold text-yellow-300 mt-1" id="data-energy">0.0 J</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
+                            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Custom Metric</span>
+                            <div class="text-sm font-mono font-bold text-purple-300 mt-1" id="data-custom">--</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Parameters Controls Side Panel -->
+                <div class="space-y-4">
+                    <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-4 shadow-xl">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <h3 class="text-sm font-bold text-white flex items-center space-x-2">
+                                <i class="fa-solid fa-sliders text-teal-400"></i>
+                                <span>Variables & Controls</span>
+                            </h3>
+                            <button onclick="resetParamsToDefault()" class="text-[10px] text-teal-400 hover:underline">Reset Defaults</button>
+                        </div>
+
+                        <!-- Dynamic Controls Container -->
+                        <div id="sim-controls-container" class="space-y-4 text-xs">
+                            <!-- Injected dynamically based on active simulation -->
+                        </div>
+                    </div>
+
+                    <!-- AI Smart Experiment Suggestions Box -->
+                    <div class="p-4 rounded-2xl bg-gradient-to-br from-indigo-950/40 to-slate-900 border border-indigo-500/30 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xs font-bold text-indigo-300 flex items-center space-x-2">
+                                <i class="fa-solid fa-robot text-cyan-400"></i>
+                                <span>PHYSICS AI Live Suggestion</span>
+                            </h4>
+                            <button onclick="openAiAssistant('Suggest an experiment for this simulation')" class="text-[10px] text-cyan-400 hover:underline">Ask AI</button>
+                        </div>
+                        <p id="sim-ai-quick-hint" class="text-xs text-slate-300 leading-relaxed italic">
+                            "Try holding launch velocity constant at 25 m/s while testing angles at 30°, 45°, and 60°. Observe which angle maximizes total horizontal distance!"
+                        </p>
+                    </div>
+
+                    <!-- Equations & Formula Card -->
+                    <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
+                        <h4 class="text-xs font-bold text-slate-300 flex items-center space-x-2">
+                            <i class="fa-solid fa-square-root-variable text-cyan-400"></i>
+                            <span>Key Governing Equations</span>
+                        </h4>
+                        <div id="sim-equation-box" class="p-3 rounded-xl bg-slate-950 font-mono text-xs text-teal-300 border border-slate-800/80 space-y-1">
+                            <!-- Dynamic math formula -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-Time Telemetry Graph Section -->
+            <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-sm font-bold text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-chart-line text-cyan-400"></i>
+                        <span>Live Telemetry Graph</span>
+                    </h3>
+                    <div id="graph-type-selector" class="flex items-center space-x-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs">
+                        <button onclick="setGraphMetric('pos')" class="graph-tab-btn px-2.5 py-1 rounded-lg bg-teal-500/20 text-teal-300 font-semibold">Position</button>
+                        <button onclick="setGraphMetric('vel')" class="graph-tab-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">Velocity</button>
+                        <button onclick="setGraphMetric('energy')" class="graph-tab-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">Energy</button>
+                    </div>
+                </div>
+                <div class="w-full h-48 bg-slate-950 rounded-xl overflow-hidden border border-slate-800 relative">
+                    <canvas id="graph-canvas" class="w-full h-full block"></canvas>
+                </div>
+            </div>
+
+            <!-- Step-By-Step Physics Explanation -->
+            <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+                <h3 class="text-base font-bold text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-lightbulb text-yellow-400"></i>
+                    <span>Physics Insights & Concepts</span>
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                        <span class="text-teal-400 font-bold uppercase tracking-wider text-[10px]">1. See It</span>
+                        <h4 class="font-semibold text-slate-200">What is happening?</h4>
+                        <p id="exp-see" class="text-slate-400 leading-relaxed">Observe how the object traces its vector trajectory under force application.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                        <span class="text-cyan-400 font-bold uppercase tracking-wider text-[10px]">2. Change It</span>
+                        <h4 class="font-semibold text-slate-200">Why does it change?</h4>
+                        <p id="exp-change" class="text-slate-400 leading-relaxed">Adjusting variables modifies acceleration, velocity vectors, and work done.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                        <span class="text-purple-400 font-bold uppercase tracking-wider text-[10px]">3. Real-World</span>
+                        <h4 class="font-semibold text-slate-200">Where is it used?</h4>
+                        <p id="exp-realworld" class="text-slate-400 leading-relaxed">Applied in engineering, astrophysics, satellite launch mechanics, and sports science.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PAGE: DEDICATED PHYSICS AI STUDIO ==================== -->
+        <section id="view-ai" class="hidden space-y-6">
+            <!-- Studio Hero Header -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border border-cyan-500/30 p-6 md:p-8 shadow-2xl">
+                <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                    <div class="space-y-2 max-w-xl">
+                        <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-bold">
+                            <i class="fa-solid fa-robot animate-pulse"></i> Intelligent Physics Assistant
+                        </div>
+                        <h2 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+                            PHYSICS AI Studio
+                        </h2>
+                        <p class="text-cyan-200 text-sm font-medium tracking-wide">
+                            Tagline: <span class="text-white font-bold italic">Ask. Experiment. Understand.</span>
+                        </p>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            An intelligent laboratory partner connected live to your simulation parameters, formulas, and telemetry results.
+                        </p>
+                    </div>
+
+                    <!-- Live Simulation Connection Status Card -->
+                    <div id="ai-hub-sim-status" class="w-full md:w-auto p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2 min-w-[240px]">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-2.5 h-2.5 rounded-full bg-teal-400 animate-ping"></div>
+                            <span class="text-[11px] font-bold text-slate-400 uppercase">Live Simulation Sync</span>
+                        </div>
+                        <div class="text-sm font-bold text-teal-300" id="ai-hub-active-sim-name">Projectile Motion</div>
+                        <div class="text-[10px] font-mono text-slate-400" id="ai-hub-active-sim-vars">Velocity = 22 m/s | Angle = 45°</div>
+                        <button onclick="navigateTo('simulation')" class="w-full mt-1 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-[11px] font-semibold transition text-center border border-slate-700">
+                            <i class="fa-solid fa-arrow-right-to-bracket mr-1"></i> Jump to Active Canvas
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Configuration Controls Toolbar (Difficulty & Mode Selection) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- AI Modes Selector -->
+                <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
+                    <label class="text-xs font-bold text-slate-300 flex items-center space-x-2">
+                        <i class="fa-solid fa-sliders text-teal-400"></i>
+                        <span>Select AI Assistant Mode</span>
+                    </label>
+                    <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5 text-xs">
+                        <button onclick="setAiMode('explain')" id="aimode-explain" class="ai-mode-btn py-2 px-2 rounded-xl bg-teal-500/20 text-teal-300 font-bold border border-teal-500/40 text-center">Explain</button>
+                        <button onclick="setAiMode('hint')" id="aimode-hint" class="ai-mode-btn py-2 px-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white text-center">Hint</button>
+                        <button onclick="setAiMode('experiment')" id="aimode-experiment" class="ai-mode-btn py-2 px-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white text-center">Experiment</button>
+                        <button onclick="setAiMode('analyze')" id="aimode-analyze" class="ai-mode-btn py-2 px-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white text-center">Analyze</button>
+                        <button onclick="setAiMode('challenge')" id="aimode-challenge" class="ai-mode-btn py-2 px-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white text-center">Challenge</button>
+                    </div>
+                </div>
+
+                <!-- AI Difficulty Selector -->
+                <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
+                    <label class="text-xs font-bold text-slate-300 flex items-center space-x-2">
+                        <i class="fa-solid fa-layer-group text-cyan-400"></i>
+                        <span>Explanation Difficulty Level</span>
+                    </label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs">
+                        <button onclick="setAiDifficulty('beginner')" id="aidiff-beginner" class="ai-diff-btn py-2 px-2 rounded-xl bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/40 text-center">Beginner</button>
+                        <button onclick="setAiDifficulty('intermediate')" id="aidiff-intermediate" class="ai-diff-btn py-2 px-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white text-center">Intermediate</button>
+                        <button onclick="setAiDifficulty('advanced')" id="aidiff-advanced" class="ai-diff-btn py-2 px-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white text-center">Advanced</button>
+                        <button onclick="setAiDifficulty('olympiad')" id="aidiff-olympiad" class="ai-diff-btn py-2 px-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white text-center">Olympiad</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Interactive Scientific Chat Interface Hub -->
+            <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-4 shadow-xl flex flex-col h-[520px]">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-cyan-500 to-indigo-500 text-slate-950 flex items-center justify-center font-bold shadow-md">
+                            <i class="fa-solid fa-microscope"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Scientific Lab Assistant Thread</h3>
+                            <p class="text-[10px] text-slate-400">Contextual answers & interactive parameter execution</p>
+                        </div>
+                    </div>
+                    <button onclick="clearHubChat()" class="text-[11px] text-slate-400 hover:text-white">
+                        <i class="fa-solid fa-trash-can mr-1"></i> Clear Thread
+                    </button>
+                </div>
+
+                <!-- Suggested Questions Chips Bar -->
+                <div class="space-y-1">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Suggested Scientific Questions:</span>
+                    <div class="flex items-center space-x-2 overflow-x-auto pb-1 text-xs">
+                        <button onclick="sendHubPrompt('Why did the object travel farther?')" class="flex-shrink-0 px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-cyan-300">
+                            Why did the object travel farther?
+                        </button>
+                        <button onclick="sendHubPrompt('What happens if gravity increases?')" class="flex-shrink-0 px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-cyan-300">
+                            What happens if gravity increases?
+                        </button>
+                        <button onclick="sendHubPrompt('Explain the key mathematical equation for this lab')" class="flex-shrink-0 px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-cyan-300">
+                            Explain this equation
+                        </button>
+                        <button onclick="sendHubPrompt('Give me an experiment hypothesis to test')" class="flex-shrink-0 px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-cyan-300">
+                            Suggest experiment
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chat History Messages Window -->
+                <div id="ai-hub-chat-output" class="flex-1 overflow-y-auto space-y-3 p-2 bg-slate-950 rounded-xl border border-slate-800/80 text-xs">
+                    <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2 text-slate-200">
+                        <div class="flex items-center space-x-2 text-indigo-400 font-bold">
+                            <i class="fa-solid fa-robot"></i>
+                            <span>PHYSICS AI Assistant Connected</span>
+                        </div>
+                        <p class="leading-relaxed">
+                            Hello! I am your intelligent physics tutor inside <strong>PHYSICS LAB</strong>. Ask me anything about concepts, governing formulas, telemetry telemetry data, or click any suggested prompt!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Prompts Input Bar -->
+                <div class="flex space-x-2 pt-2 border-t border-slate-800">
+                    <input id="ai-hub-user-prompt" type="text" onkeydown="if(event.key==='Enter') sendHubPrompt()" placeholder="Ask a physics question or experiment concept..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-cyan-500">
+                    <button onclick="sendHubPrompt()" class="px-6 py-3 bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 font-bold text-xs rounded-xl shadow-md transition flex items-center space-x-1.5">
+                        <span>SEND</span>
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PAGE: LEARN ==================== -->
+        <section id="view-learn" class="hidden space-y-6">
+            <div class="space-y-2">
+                <h2 class="text-2xl font-bold text-white">Physics Concept Hub</h2>
+                <p class="text-slate-400 text-xs">Theoretical explanations coupled directly with virtual lab apparatus.</p>
+            </div>
+
+            <div id="learn-articles-container" class="space-y-4">
+                <!-- Concept modules injected via JS -->
+            </div>
+        </section>
+
+        <!-- ==================== PAGE: MORE / MY LAB ==================== -->
+        <section id="view-more" class="hidden space-y-6">
+            <div class="space-y-2">
+                <h2 class="text-2xl font-bold text-white">My Laboratory & Settings</h2>
+                <p class="text-slate-400 text-xs">Manage saved experiments, history, and workspace preferences.</p>
+            </div>
+
+            <!-- Saved Favorites Section -->
+            <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+                <h3 class="text-base font-bold text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-heart text-red-400"></i>
+                    <span>Saved Experiments (My Lab)</span>
+                </h3>
+                <div id="favorites-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <!-- Dynamic favorites cards -->
+                </div>
+            </div>
+
+            <!-- Recently Opened -->
+            <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+                <h3 class="text-base font-bold text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-clock-rotate-left text-cyan-400"></i>
+                    <span>Recently Opened</span>
+                </h3>
+                <div id="recents-list" class="flex flex-wrap gap-2">
+                    <!-- Dynamic recent tags -->
+                </div>
+            </div>
+
+            <!-- App Info & Credits -->
+            <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+                <h3 class="text-base font-bold text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-circle-info text-teal-400"></i>
+                    <span>About PHYSICS LAB</span>
+                </h3>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    PHYSICS LAB is a mobile-first virtual physics laboratory designed to make abstract scientific concepts intuitive, interactive, and observable. Built with HTML5 Canvas, real-time physics solvers, and PHYSICS AI tutor.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <!-- SEARCH OVERLAY MODAL -->
+    <div id="search-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden flex flex-col p-4 sm:p-6 justify-start pt-16">
+        <div class="max-w-xl w-full mx-auto bg-slate-900 rounded-2xl border border-slate-700 overflow-hidden shadow-2xl flex flex-col max-h-[80vh]">
+            <div class="p-3 border-b border-slate-800 flex items-center space-x-3">
+                <i class="fa-solid fa-magnifying-glass text-teal-400 text-lg"></i>
+                <input id="search-input" type="text" oninput="handleSearchInput()" placeholder="Search simulations, concepts, equations..." class="w-full bg-transparent border-none text-white focus:outline-none text-sm placeholder-slate-500">
+                <button onclick="closeSearchModal()" class="text-slate-400 hover:text-white px-2 py-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div id="search-results-container" class="p-3 overflow-y-auto space-y-2 flex-1">
+                <!-- Dynamic search hits -->
+            </div>
+        </div>
+    </div>
+
+    <!-- AI ASSISTANT SIDE DRAWER -->
+    <div id="ai-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden flex justify-end">
+        <div class="w-full max-w-md bg-slate-900 h-full border-l border-slate-800 flex flex-col p-4 space-y-4 shadow-2xl">
+            <!-- AI Drawer Header -->
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div class="flex items-center space-x-3">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 to-indigo-600 text-slate-950 flex items-center justify-center font-extrabold shadow-md">
+                        <i class="fa-solid fa-robot text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-white">PHYSICS AI Tutor</h3>
+                        <p class="text-[10px] text-cyan-300 font-semibold">Ask. Experiment. Understand.</p>
+                    </div>
+                </div>
+                <button onclick="closeAiAssistant()" class="touch-btn text-slate-400 hover:text-white p-2">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Simulation State Context Badge -->
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+                <div class="space-y-0.5">
+                    <span class="text-[9px] font-bold text-teal-400 uppercase tracking-wider block">Active Simulation State</span>
+                    <h5 id="drawer-sim-name" class="text-xs font-bold text-white">Projectile Motion</h5>
+                </div>
+                <span id="drawer-sim-badge" class="px-2 py-1 rounded bg-teal-500/10 text-teal-300 text-[10px] font-mono">v=22m/s | θ=45°</span>
+            </div>
+
+            <!-- Drawer Quick Mode Pills -->
+            <div class="flex items-center space-x-1.5 overflow-x-auto pb-1 text-[11px]">
+                <button onclick="setAiMode('explain')" class="px-2.5 py-1 rounded-lg bg-teal-500/20 text-teal-300 font-bold border border-teal-500/30">Explain</button>
+                <button onclick="setAiMode('hint')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white">Hint</button>
+                <button onclick="setAiMode('experiment')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white">Experiment</button>
+                <button onclick="setAiMode('analyze')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white">Analyze</button>
+            </div>
+
+            <!-- Chat Output Drawer Thread -->
+            <div id="ai-chat-output" class="flex-1 overflow-y-auto space-y-3 pr-1 text-xs">
+                <div class="p-3 rounded-xl bg-slate-800/80 text-slate-200 leading-relaxed border border-slate-700/60">
+                    Hello! I am <strong>PHYSICS AI</strong>. I am watching your current virtual lab apparatus in real time. Ask me why parameters change results, or request an experiment test!
+                </div>
+            </div>
+
+            <!-- Prompt Input -->
+            <div class="space-y-2 pt-2 border-t border-slate-800">
+                <div class="flex space-x-2">
+                    <input id="ai-user-prompt" type="text" onkeydown="if(event.key==='Enter') sendAiPrompt()" placeholder="Why did changing velocity alter range?" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+                    <button onclick="sendAiPrompt()" class="px-4 py-2 bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 font-bold text-xs rounded-xl transition shadow">
+                        Ask
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FIXED MOBILE BOTTOM NAVIGATION BAR -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/95 border-t border-slate-800 backdrop-blur-md py-2 px-4 flex justify-around items-center">
+        <button id="nav-btn-home" onclick="navigateTo('home')" class="nav-item flex flex-col items-center text-teal-400">
+            <i class="fa-solid fa-house text-lg"></i>
+            <span class="text-[10px] font-semibold mt-0.5">HOME</span>
+        </button>
+        <button id="nav-btn-labs" onclick="navigateTo('labs')" class="nav-item flex flex-col items-center text-slate-400 hover:text-teal-400">
+            <i class="fa-solid fa-flask text-lg"></i>
+            <span class="text-[10px] font-semibold mt-0.5">LABS</span>
+        </button>
+        <button id="nav-btn-ai" onclick="navigateTo('ai')" class="nav-item flex flex-col items-center text-slate-400 hover:text-teal-400">
+            <i class="fa-solid fa-robot text-lg text-cyan-400"></i>
+            <span class="text-[10px] font-semibold mt-0.5 text-cyan-300">AI STUDIO</span>
+        </button>
+        <button id="nav-btn-learn" onclick="navigateTo('learn')" class="nav-item flex flex-col items-center text-slate-400 hover:text-teal-400">
+            <i class="fa-solid fa-book-open text-lg"></i>
+            <span class="text-[10px] font-semibold mt-0.5">LEARN</span>
+        </button>
+        <button id="nav-btn-more" onclick="navigateTo('more')" class="nav-item flex flex-col items-center text-slate-400 hover:text-teal-400">
+            <i class="fa-solid fa-sliders text-lg"></i>
+            <span class="text-[10px] font-semibold mt-0.5">MORE</span>
+        </button>
+    </nav>
+
+    <script>
+        // =========================================================================
+        // 1. SIMULATIONS DATABASE & DATA SYSTEM
+        // =========================================================================
+        const CATEGORIES = [
+            { id: 'mechanics', name: 'Mechanics', icon: 'fa-person-running', color: 'teal', desc: 'Motion, forces, gravity, & momentum' },
+            { id: 'space', name: 'Space', icon: 'fa-planet-ring-body', color: 'cyan', desc: 'Planetary orbits & astrophysics' },
+            { id: 'waves', name: 'Waves', icon: 'fa-water', color: 'blue', desc: 'Interference, sound, & optics' },
+            { id: 'electricity', name: 'Electricity', icon: 'fa-bolt', color: 'yellow', desc: 'Electric fields & potential' },
+            { id: 'modern', name: 'Modern Physics', icon: 'fa-atom', color: 'purple', desc: 'Quantum mechanics & dual nature' },
+            { id: 'thermo', name: 'Thermodynamics', icon: 'fa-fire-flame-curved', color: 'red', desc: 'Gas laws, heat, & kinetic energy' }
+        ];
+
+        const SIMULATIONS = [
+            {
+                id: 'projectile',
+                name: "Projectile Motion",
+                category: "mechanics",
+                difficulty: "Beginner",
+                desc: "Simulate two-dimensional kinematics under gravitational acceleration and atmospheric drag.",
+                tags: ["kinematics", "gravity", "angle", "trajectory", "mechanics"],
+                equations: "x = v₀ cos(θ)t<br>y = v₀ sin(θ)t − ½gt²<br>R = (v₀² sin 2θ) / g",
+                see: "The projectile follows a parabolic trajectory determined by initial launch angle and velocity.",
+                change: "Increasing initial velocity expands maximum height and total flight range quadratic to speed.",
+                realworld: "Essential in artillery calculations, sports science (basketball/golf), and rocket launches.",
+                challenge: "Hit target at 45.0m distance by adjusting angle and launch speed!",
+                defaultParams: { velocity: 22, angle: 45, gravity: 9.8, drag: 0.05 }
+            },
+            {
+                id: 'pendulum',
+                name: "Simple Pendulum",
+                category: "mechanics",
+                difficulty: "Beginner",
+                desc: "Explore Simple Harmonic Motion (SHM), period formula, and energy exchange between kinetic and potential states.",
+                tags: ["shm", "oscillation", "gravity", "energy", "mechanics"],
+                equations: "T = 2π √(L / g)<br>E_total = mgh + ½mv²",
+                see: "Potential energy converts into kinetic energy at the bottom arc of swing.",
+                change: "Length of the rod alters the oscillation period regardless of mass (under small angle approximation).",
+                realworld: "Grandfather clocks, wrecking balls, and seismic damping dampeners in modern skyscrapers.",
+                challenge: "Set the pendulum period to exactly 2.0 seconds by modifying length!",
+                defaultParams: { length: 1.0, mass: 1.0, gravity: 9.8, damping: 0.02, initialAngle: 30 }
+            },
+            {
+                id: 'orbit',
+                name: "Planetary Orbits",
+                category: "space",
+                difficulty: "Intermediate",
+                desc: "Simulate Keplerian central force gravitational orbits around a massive central body.",
+                tags: ["gravity", "orbit", "kepler", "space", "astrophysics"],
+                equations: "F = G · (M · m) / r²<br>v_escape = √(2GM / r)",
+                see: "Planets sweep equal areas in equal times, speeding up near perihelion.",
+                change: "Higher orbital velocity produces elliptical paths or escape trajectories.",
+                realworld: "Satellite navigation orbital insertions, interplanetary probes, and binary star systems.",
+                challenge: "Achieve a stable circular orbit around the central star!",
+                defaultParams: { starMass: 500, velocity: 4.2, distance: 160 }
+            },
+            {
+                id: 'doubleslit',
+                name: "Double Slit Experiment",
+                category: "modern",
+                difficulty: "Advanced",
+                desc: "Demonstrate wave-particle duality and wave superposition producing interference fringes.",
+                tags: ["quantum", "light", "waves", "interference", "modern"],
+                equations: "d sin(θ) = m λ<br>I(θ) = I₀ cos²(π d sinθ / λ)",
+                see: "Alternating bright constructive fringes and dark destructive fringes form on screen.",
+                change: "Narrowing slit separation expands the distance between bright fringe peaks.",
+                realworld: "Quantum electrodynamics verification, electron microscopy, and optical wave design.",
+                challenge: "Create exactly 5 prominent constructive interference peaks!",
+                defaultParams: { wavelength: 550, slitDistance: 0.02, screenDist: 1.0 }
+            },
+            {
+                id: 'efield',
+                name: "Electric Field Vectors",
+                category: "electricity",
+                difficulty: "Intermediate",
+                desc: "Visualize Coulomb force field vectors created by point charges in two-dimensional space.",
+                tags: ["coulomb", "electric", "vectors", "charge", "electricity"],
+                equations: "E = k_e · q / r²<br>F = q · E",
+                see: "Electric field arrows point away from positive charges and toward negative charges.",
+                change: "Increasing charge magnitude strengthens vector field density in surrounding space.",
+                realworld: "Capacitor storage, particle accelerators (CERN), and cathode tube deflection.",
+                challenge: "Balance electric field forces to trap a floating test charge in center!",
+                defaultParams: { charge1: 5, charge2: -5, spacing: 120 }
+            },
+            {
+                id: 'ideal-gas',
+                name: "Ideal Gas Kinetics",
+                category: "thermo",
+                difficulty: "Intermediate",
+                desc: "Observe kinetic molecular motion of colliding gas particles exerting pressure against piston walls.",
+                tags: ["gas", "pressure", "temperature", "thermodynamics", "molecules"],
+                equations: "P · V = N · k_B · T<br>v_rms = √(3k_B T / m)",
+                see: "Particles bounce elastically off piston walls, generating thermal pressure.",
+                change: "Increasing temperature speeds up particles, spiking wall collision frequency and pressure.",
+                realworld: "Internal combustion engines, air conditioning pumps, and hot air balloon buoyancy.",
+                challenge: "Reach target pressure of 150 kPa by adjusting volume piston & temperature!",
+                defaultParams: { temperature: 300, particles: 60, volume: 100 }
+            }
+        ];
+
+        // APP STATE
+        let appState = {
+            currentView: 'home',
+            activeSimId: 'projectile',
+            simInstance: null,
+            isPaused: false,
+            timeSpeed: 1.0,
+            graphMetric: 'pos', // 'pos', 'vel', 'energy'
+            favorites: JSON.parse(localStorage.getItem('physics_lab_favs') || '["projectile", "orbit"]'),
+            recents: JSON.parse(localStorage.getItem('physics_lab_recents') || '["projectile"]'),
+            theme: localStorage.getItem('physics_lab_theme') || 'dark',
+            challengeActive: false,
+            challengeAchieved: false,
+            
+            // PHYSICS AI STATE
+            aiMode: 'explain', // 'explain', 'hint', 'experiment', 'analyze', 'challenge'
+            aiDifficulty: 'beginner' // 'beginner', 'intermediate', 'advanced', 'olympiad'
+        };
+
+        // DOM LOAD INITIALIZATION
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            renderCategoryGrid();
+            renderFeaturedSimulations();
+            renderAllSimulations();
+            renderFilterTabs();
+            renderLearnArticles();
+            updateFavoritesAndRecentsUI();
+            updateAiContextBadges();
+            
+            // Handle window resize for dynamic canvas high-DPI sizing
+            window.addEventListener('resize', () => {
+                if (appState.simInstance && appState.simInstance.resize) {
+                    appState.simInstance.resize();
+                }
+            });
+
+            // Deep link or default view launch
+            navigateTo('home');
+        });
+
+        // THEME MANAGEMENT
+        function initTheme() {
+            if (appState.theme === 'light') {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.add('light');
+                document.getElementById('theme-icon').className = 'fa-solid fa-sun';
+            } else {
+                document.documentElement.classList.remove('light');
+                document.documentElement.classList.add('dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-moon';
+            }
+        }
+
+        function toggleTheme() {
+            appState.theme = (appState.theme === 'dark') ? 'light' : 'dark';
+            localStorage.setItem('physics_lab_theme', appState.theme);
+            initTheme();
+        }
+
+        // SPA ROUTER / NAVIGATION
+        function navigateTo(viewId) {
+            appState.currentView = viewId;
+            const views = ['home', 'labs', 'simulation', 'ai', 'learn', 'more'];
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.classList.add('hidden');
+                
+                const navBtn = document.getElementById(`nav-btn-${v}`);
+                if (navBtn) {
+                    navBtn.className = (v === viewId) ? 
+                        "nav-item flex flex-col items-center text-teal-400 font-bold scale-105 transition" : 
+                        "nav-item flex flex-col items-center text-slate-400 hover:text-teal-400 transition";
+                }
+            });
+
+            const targetView = document.getElementById(`view-${viewId}`);
+            if (targetView) targetView.classList.remove('hidden');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            updateAiContextBadges();
+        }
+
+        function renderCategoryGrid() {
+            const container = document.getElementById('category-grid');
+            if (!container) return;
+            container.innerHTML = CATEGORIES.map(cat => `
+                <div onclick="filterLabsByCategory('${cat.id}')" class="group p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-teal-500/50 cursor-pointer transition transform hover:-translate-y-1 space-y-2 text-center flex flex-col items-center justify-center">
+                    <div class="w-12 h-12 rounded-xl bg-teal-500/10 border border-teal-500/20 text-teal-300 flex items-center justify-center text-xl group-hover:scale-110 transition">
+                        <i class="fa-solid ${cat.icon}"></i>
+                    </div>
+                    <h4 class="font-bold text-xs text-white group-hover:text-teal-300">${cat.name}</h4>
+                </div>
+            `).join('');
+        }
+
+        function renderFeaturedSimulations() {
+            const container = document.getElementById('featured-simulations-grid');
+            if (!container) return;
+            
+            const featured = SIMULATIONS.slice(0, 3);
+            container.innerHTML = featured.map(sim => createSimCardHTML(sim)).join('');
+        }
+
+        function renderAllSimulations(filterCategory = 'all') {
+            const container = document.getElementById('all-simulations-grid');
+            if (!container) return;
+            
+            const filtered = (filterCategory === 'all') ? 
+                SIMULATIONS : 
+                SIMULATIONS.filter(s => s.category === filterCategory);
+
+            container.innerHTML = filtered.map(sim => createSimCardHTML(sim)).join('');
+        }
+
+        function createSimCardHTML(sim) {
+            const isFav = appState.favorites.includes(sim.id);
+            return `
+                <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 hover:border-teal-500/40 space-y-3 flex flex-col justify-between transition shadow-lg">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-teal-300 text-[10px] font-semibold uppercase">${sim.category}</span>
+                            <span class="text-[10px] font-bold text-slate-400">${sim.difficulty}</span>
+                        </div>
+                        <h4 class="text-base font-bold text-white hover:text-teal-300 transition cursor-pointer" onclick="launchSimulation('${sim.id}')">${sim.name}</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed line-clamp-2">${sim.desc}</p>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between">
+                        <button onclick="launchSimulation('${sim.id}')" class="touch-btn px-4 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs flex items-center space-x-1.5 transition">
+                            <i class="fa-solid fa-play"></i>
+                            <span>START LAB</span>
+                        </button>
+                        <button onclick="toggleFavorite('${sim.id}')" class="touch-btn p-2 text-slate-400 hover:text-red-400 text-sm transition">
+                            <i class="${isFav ? 'fa-solid text-red-400' : 'fa-regular'} fa-heart"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderFilterTabs() {
+            const container = document.getElementById('labs-filter-bar');
+            if (!container) return;
+
+            const filterOptions = [{ id: 'all', name: 'All Labs' }, ...CATEGORIES];
+            container.innerHTML = filterOptions.map(opt => `
+                <button onclick="filterLabsByCategory('${opt.id}')" class="filter-tab-btn flex-shrink-0 px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-teal-500 text-xs font-semibold text-slate-300 transition">
+                    ${opt.name}
+                </button>
+            `).join('');
+        }
+
+        function filterLabsByCategory(catId) {
+            navigateTo('labs');
+            renderAllSimulations(catId);
+        }
+
+        function toggleFavorite(simId) {
+            if (appState.favorites.includes(simId)) {
+                appState.favorites = appState.favorites.filter(id => id !== simId);
+            } else {
+                appState.favorites.push(simId);
+            }
+            localStorage.setItem('physics_lab_favs', JSON.stringify(appState.favorites));
+            renderFeaturedSimulations();
+            renderAllSimulations();
+            updateFavoritesAndRecentsUI();
+            updateFavoriteBtnState();
+        }
+
+        function toggleFavoriteCurrentSim() {
+            toggleFavorite(appState.activeSimId);
+        }
+
+        function updateFavoriteBtnState() {
+            const isFav = appState.favorites.includes(appState.activeSimId);
+            const btnLabel = document.getElementById('fav-btn-label');
+            const btnIcon = document.querySelector('#favorite-toggle-btn i');
+            if (btnLabel && btnIcon) {
+                btnLabel.innerText = isFav ? "Saved" : "Save";
+                btnIcon.className = isFav ? "fa-solid fa-heart text-red-400" : "fa-regular fa-heart";
+            }
+        }
+
+        function updateFavoritesAndRecentsUI() {
+            const favContainer = document.getElementById('favorites-list');
+            const recentsContainer = document.getElementById('recents-list');
+
+            if (favContainer) {
+                const favSims = SIMULATIONS.filter(s => appState.favorites.includes(s.id));
+                if (favSims.length === 0) {
+                    favContainer.innerHTML = `<p class="text-xs text-slate-500 italic col-span-2">No saved simulations yet. Click ♡ to save!</p>`;
+                } else {
+                    favContainer.innerHTML = favSims.map(s => `
+                        <div onclick="launchSimulation('${s.id}')" class="p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-teal-500/50 cursor-pointer flex items-center justify-between">
+                            <span class="text-xs font-bold text-white">${s.name}</span>
+                            <i class="fa-solid fa-chevron-right text-xs text-teal-400"></i>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            if (recentsContainer) {
+                const recentSims = SIMULATIONS.filter(s => appState.recents.includes(s.id));
+                recentsContainer.innerHTML = recentSims.map(s => `
+                    <button onclick="launchSimulation('${s.id}')" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 hover:text-teal-300">
+                        ${s.name}
+                    </button>
+                `).join('');
+            }
+        }
+
+        // SEARCH OVERLAY MODAL HANDLER
+        function openSearchModal() {
+            const modal = document.getElementById('search-modal');
+            modal.classList.remove('hidden');
+            const input = document.getElementById('search-input');
+            input.value = '';
+            input.focus();
+            handleSearchInput();
+        }
+
+        function closeSearchModal() {
+            document.getElementById('search-modal').classList.add('hidden');
+        }
+
+        function handleSearchInput() {
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            const container = document.getElementById('search-results-container');
+            
+            const results = SIMULATIONS.filter(s => 
+                s.name.toLowerCase().includes(query) || 
+                s.desc.toLowerCase().includes(query) ||
+                s.tags.some(t => t.toLowerCase().includes(query))
+            );
+
+            if (results.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-500 p-4 text-center">No simulation matching "${query}" found.</p>`;
+            } else {
+                container.innerHTML = results.map(sim => `
+                    <div onclick="launchSimulation('${sim.id}'); closeSearchModal();" class="p-3 rounded-xl bg-slate-950 hover:bg-slate-800 cursor-pointer border border-slate-800/80 flex items-center justify-between transition">
+                        <div>
+                            <h5 class="text-xs font-bold text-white">${sim.name}</h5>
+                            <p class="text-[10px] text-slate-400">${sim.desc}</p>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-teal-500/10 text-teal-300">${sim.category}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function launchSimulation(simId, startInChallenge = false) {
+            appState.activeSimId = simId;
+            appState.challengeActive = startInChallenge;
+            
+            if (!appState.recents.includes(simId)) {
+                appState.recents.unshift(simId);
+                if (appState.recents.length > 5) appState.recents.pop();
+                localStorage.setItem('physics_lab_recents', JSON.stringify(appState.recents));
+            }
+
+            const simData = SIMULATIONS.find(s => s.id === simId);
+            if (!simData) return;
+
+            document.getElementById('sim-title').innerText = simData.name;
+            document.getElementById('sim-difficulty-badge').innerText = simData.difficulty;
+            document.getElementById('sim-category-subtitle').innerText = `${simData.category.toUpperCase()} LABORATORY`;
+            document.getElementById('sim-equation-box').innerHTML = simData.equations;
+            document.getElementById('exp-see').innerText = simData.see;
+            document.getElementById('exp-change').innerText = simData.change;
+            document.getElementById('exp-realworld').innerText = simData.realworld;
+            
+            const challengeBanner = document.getElementById('challenge-banner');
+            if (startInChallenge) {
+                challengeBanner.classList.remove('hidden');
+                document.getElementById('challenge-goal-text').innerText = simData.challenge;
+            } else {
+                challengeBanner.classList.add('hidden');
+            }
+
+            updateFavoriteBtnState();
+            navigateTo('simulation');
+
+            initSimEngine(simId);
+            updateAiContextBadges();
+        }
+
+        // =========================================================================
+        // 2. PHYSICS AI INTELLIGENT SOLVER ENGINE & CONTEXT SYSTEM
+        // =========================================================================
+        
+        function getActiveSimulationContext() {
+            const simData = SIMULATIONS.find(s => s.id === appState.activeSimId) || SIMULATIONS[0];
+            let params = {};
+            let telemetry = {};
+
+            if (appState.simInstance && appState.simInstance.params) {
+                params = { ...appState.simInstance.params };
+            } else {
+                params = { ...simData.defaultParams };
+            }
+
+            if (appState.simInstance && appState.simInstance.telemetryHistory && appState.simInstance.telemetryHistory.length > 0) {
+                const latest = appState.simInstance.telemetryHistory[appState.simInstance.telemetryHistory.length - 1];
+                telemetry = { ...latest };
+            }
+
+            return {
+                simulation_name: simData.name,
+                category: simData.category,
+                difficulty: simData.difficulty,
+                variables: params,
+                equations: simData.equations,
+                see: simData.see,
+                change: simData.change,
+                realworld: simData.realworld,
+                challenge: simData.challenge,
+                latest_telemetry: telemetry
+            };
+        }
+
+        function updateAiContextBadges() {
+            const ctxData = getActiveSimulationContext();
+            
+            // Drawer badges
+            const drawerName = document.getElementById('drawer-sim-name');
+            const drawerBadge = document.getElementById('drawer-sim-badge');
+            if (drawerName) drawerName.innerText = ctxData.simulation_name;
+            if (drawerBadge) {
+                const pKeys = Object.keys(ctxData.variables).slice(0, 2);
+                drawerBadge.innerText = pKeys.map(k => `${k}=${ctxData.variables[k]}`).join(' | ');
+            }
+
+            // AI Hub Studio Sync Box
+            const hubName = document.getElementById('ai-hub-active-sim-name');
+            const hubVars = document.getElementById('ai-hub-active-sim-vars');
+            if (hubName) hubName.innerText = ctxData.simulation_name;
+            if (hubVars) {
+                const pPairs = Object.entries(ctxData.variables).map(([k, v]) => `${k}: ${v}`);
+                hubVars.innerText = pPairs.join(' • ');
+            }
+        }
+
+        function setAiMode(mode) {
+            appState.aiMode = mode;
+            document.querySelectorAll('.ai-mode-btn').forEach(btn => {
+                if (btn.id === `aimode-${mode}`) {
+                    btn.className = "ai-mode-btn py-2 px-2 rounded-xl bg-teal-500/20 text-teal-300 font-bold border border-teal-500/40 text-center";
+                } else {
+                    btn.className = "ai-mode-btn py-2 px-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white text-center";
+                }
+            });
+        }
+
+        function setAiDifficulty(diff) {
+            appState.aiDifficulty = diff;
+            document.querySelectorAll('.ai-diff-btn').forEach(btn => {
+                if (btn.id === `aidiff-${diff}`) {
+                    btn.className = "ai-diff-btn py-2 px-2 rounded-xl bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/40 text-center";
+                } else {
+                    btn.className = "ai-diff-btn py-2 px-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white text-center";
+                }
+            });
+        }
+
+        function openAiAssistant(presetPrompt = null) {
+            document.getElementById('ai-modal').classList.remove('hidden');
+            updateAiContextBadges();
+            if (presetPrompt) {
+                document.getElementById('ai-user-prompt').value = presetPrompt;
+                sendAiPrompt();
+            }
+        }
+
+        function closeAiAssistant() {
+            document.getElementById('ai-modal').classList.add('hidden');
+        }
+
+        function sendAiPrompt() {
+            const input = document.getElementById('ai-user-prompt');
+            const prompt = input.value.trim();
+            if (!prompt) return;
+
+            const chatOutput = document.getElementById('ai-chat-output');
+            
+            // Append User Message
+            const userBox = document.createElement('div');
+            userBox.className = "p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-200 text-xs ml-4";
+            userBox.innerText = prompt;
+            chatOutput.appendChild(userBox);
+
+            input.value = '';
+
+            // Generate Context-Aware AI Answer
+            setTimeout(() => {
+                const responseHTML = generateAiSmartResponse(prompt);
+                const aiBox = document.createElement('div');
+                aiBox.className = "p-3 rounded-xl bg-slate-800 text-slate-200 text-xs mr-4 border border-slate-700 leading-relaxed space-y-2";
+                aiBox.innerHTML = responseHTML;
+
+                chatOutput.appendChild(aiBox);
+                chatOutput.scrollTop = chatOutput.scrollHeight;
+            }, 500);
+        }
+
+        function sendHubPrompt(customPrompt = null) {
+            const input = document.getElementById('ai-hub-user-prompt');
+            const prompt = customPrompt || input.value.trim();
+            if (!prompt) return;
+
+            const chatOutput = document.getElementById('ai-hub-chat-output');
+
+            // User Box
+            const userBox = document.createElement('div');
+            userBox.className = "p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-200 text-xs ml-8 font-medium";
+            userBox.innerHTML = `<span class="text-[10px] text-cyan-400 block font-bold uppercase mb-1">You (Researcher):</span> ${prompt}`;
+            chatOutput.appendChild(userBox);
+
+            if (!customPrompt) input.value = '';
+
+            // AI Response
+            setTimeout(() => {
+                const responseHTML = generateAiSmartResponse(prompt);
+                const aiBox = document.createElement('div');
+                aiBox.className = "p-4 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 text-xs mr-8 leading-relaxed space-y-2 shadow-lg";
+                aiBox.innerHTML = `<div class="flex items-center space-x-2 text-indigo-300 font-bold border-b border-slate-800 pb-2">
+                    <i class="fa-solid fa-robot"></i>
+                    <span>PHYSICS AI (${appState.aiMode.toUpperCase()} MODE • ${appState.aiDifficulty.toUpperCase()} LEVEL)</span>
+                </div>` + responseHTML;
+
+                chatOutput.appendChild(aiBox);
+                chatOutput.scrollTop = chatOutput.scrollHeight;
+            }, 600);
+        }
+
+        function clearHubChat() {
+            const chatOutput = document.getElementById('ai-hub-chat-output');
+            if (chatOutput) {
+                chatOutput.innerHTML = `<div class="p-4 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 italic">Thread cleared. Ask a new physics question!</div>`;
+            }
+        }
+
+        // INTELLIGENT RESPONSE GENERATOR BASED ON LIVE SIM CONTEXT, MODE, AND DIFFICULTY
+        function generateAiSmartResponse(prompt) {
+            const ctx = getActiveSimulationContext();
+            const pLower = prompt.toLowerCase();
+            const mode = appState.aiMode;
+            const diff = appState.aiDifficulty;
+
+            let response = "";
+            let actionBtn = "";
+
+            // 1. SPECIFIC SIMULATION QUESTION ANALYSIS
+            if (ctx.simulation_name === "Projectile Motion") {
+                const v = ctx.variables.velocity || 22;
+                const angle = ctx.variables.angle || 45;
+                const g = ctx.variables.gravity || 9.8;
+                const approxRange = ((v * v * Math.sin((2 * angle * Math.PI) / 180)) / g).toFixed(1);
+
+                if (pLower.includes("farther") || pLower.includes("range") || pLower.includes("velocity") || pLower.includes("object fall")) {
+                    if (diff === 'beginner') {
+                        response = `Because you launched at <strong>${v} m/s</strong> and <strong>${angle}°</strong>! In simple terms, higher launch speed gives the projectile more forward energy before gravity pulls it back to earth. Under current settings, the expected range is approximately <strong>${approxRange} meters</strong>.`;
+                    } else if (diff === 'olympiad') {
+                        response = `The horizontal range is given by $R = \\frac{v_0^2 \\sin(2\\theta)}{g}$. Notice the quadratic dependence on initial velocity ($v_0^2$). Doubling launch speed quadruples the total ground distance assuming zero atmospheric quadratic drag!`;
+                    } else {
+                        response = `The horizontal displacement equation is $x(t) = v_0 \\cos(\\theta)t$. Increasing launch speed directly scales horizontal velocity component $v_x$, leading to greater range ($R \\approx ${approxRange}m$).`;
+                    }
+                    actionBtn = `<button onclick="applySimParams({velocity: 35, angle: 45})" class="mt-2 px-3 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-[11px] flex items-center space-x-1">
+                        <i class="fa-solid fa-bolt"></i><span>⚡ TRY EXPERIMENT: Set Velocity = 35 m/s</span>
+                    </button>`;
+                } else if (pLower.includes("gravity") || pLower.includes("increases")) {
+                    response = `If gravity ($g$) increases from <strong>${g} m/s²</strong>, acceleration downward increases. This decreases total flight time ($t_{flight} = \\frac{2 v_0 \\sin\\theta}{g}$), resulting in a steeper arc and shorter range!`;
+                    actionBtn = `<button onclick="applySimParams({gravity: 19.6})" class="mt-2 px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold text-[11px]">
+                        ⚡ Set Double Gravity (19.6 m/s²)
+                    </button>`;
+                }
+            } else if (ctx.simulation_name === "Simple Pendulum") {
+                const L = ctx.variables.length || 1.0;
+                const T = (2 * Math.PI * Math.sqrt(L / 9.8)).toFixed(2);
+
+                if (pLower.includes("period") || pLower.includes("length") || pLower.includes("time")) {
+                    response = `For a simple pendulum with rod length <strong>L = ${L}m</strong>, the oscillation period is <strong>T ≈ ${T} seconds</strong> ($T = 2\\pi\\sqrt{\\frac{L}{g}}$). Increasing length increases period because the bob travels along a larger arc.`;
+                    actionBtn = `<button onclick="applySimParams({length: 2.0})" class="mt-2 px-3 py-1.5 rounded-lg bg-teal-500 text-slate-950 font-bold text-[11px]">
+                        ⚡ Double Rod Length to 2.0m
+                    </button>`;
+                }
+            } else if (ctx.simulation_name === "Planetary Orbits") {
+                const starM = ctx.variables.starMass || 500;
+                response = `Central mass $M = ${starM}$ exerts a gravitational force $F = G \\frac{M m}{r^2}$. To maintain circular equilibrium, gravitational attraction must equal centripetal force ($m \\frac{v^2}{r}$).`;
+            }
+
+            // Fallback generic dynamic AI responses if prompt is general
+            if (!response) {
+                if (mode === 'hint') {
+                    response = `<strong>PHYSICS HINT:</strong> Consider how changing the active variables (${Object.keys(ctx.variables).join(', ')}) affects the energy transformation between kinetic and potential states!`;
+                } else if (mode === 'experiment') {
+                    response = `<strong>SUGGESTED EXPERIMENT:</strong> Keep all parameters constant while adjusting only one variable. Observe the telemetry graph to verify linear vs quadratic relationships!`;
+                    actionBtn = `<button onclick="navigateTo('simulation')" class="mt-2 px-3 py-1.5 rounded-lg bg-indigo-500 text-slate-950 font-bold text-[11px]">
+                        ⚡ Open Simulation Canvas
+                    </button>`;
+                } else if (mode === 'challenge') {
+                    response = `<strong>PHYSICS AI CHALLENGE:</strong> Can you manipulate parameters in ${ctx.simulation_name} to double the overall kinetic output without exceeding default velocity limits?`;
+                } else {
+                    response = `In <strong>${ctx.simulation_name}</strong>, physical dynamics are governed by <span class="ai-code-block">${ctx.equations}</span>. Try adjusting the interactive sliders to observe real-time telemetry changes!`;
+                }
+            }
+
+            return `<p>${response}</p>${actionBtn}`;
+        }
+
+        // Live Action execution from AI button
+        function applySimParams(newParams) {
+            launchSimulation(appState.activeSimId);
+            setTimeout(() => {
+                if (appState.simInstance && appState.simInstance.params) {
+                    Object.assign(appState.simInstance.params, newParams);
+                    appState.simInstance.reset();
+                    navigateTo('simulation');
+                }
+            }, 100);
+        }
+
+        // =========================================================================
+        // 3. UNIVERSAL SIMULATION ENGINE MANAGER
+        // =========================================================================
+        let animationFrameId = null;
+
+        function initSimEngine(simId) {
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+
+            const canvas = document.getElementById('sim-canvas');
+            const graphCanvas = document.getElementById('graph-canvas');
+            const controlsContainer = document.getElementById('sim-controls-container');
+
+            // Set dynamic High-DPI canvas size
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+
+            const graphRect = graphCanvas.parentElement.getBoundingClientRect();
+            graphCanvas.width = graphRect.width * window.devicePixelRatio;
+            graphCanvas.height = graphRect.height * window.devicePixelRatio;
+
+            // Instantiation based on selected physics model
+            if (simId === 'projectile') {
+                appState.simInstance = new ProjectileSim(canvas, graphCanvas, controlsContainer);
+            } else if (simId === 'pendulum') {
+                appState.simInstance = new PendulumSim(canvas, graphCanvas, controlsContainer);
+            } else if (simId === 'orbit') {
+                appState.simInstance = new OrbitSim(canvas, graphCanvas, controlsContainer);
+            } else if (simId === 'doubleslit') {
+                appState.simInstance = new DoubleSlitSim(canvas, graphCanvas, controlsContainer);
+            } else if (simId === 'efield') {
+                appState.simInstance = new ElectricFieldSim(canvas, graphCanvas, controlsContainer);
+            } else if (simId === 'ideal-gas') {
+                appState.simInstance = new IdealGasSim(canvas, graphCanvas, controlsContainer);
+            }
+
+            // Universal Physics Animation Loop
+            let lastTime = performance.now();
+            function loop(now) {
+                const dt = Math.min((now - lastTime) / 1000, 0.05) * appState.timeSpeed;
+                lastTime = now;
+
+                if (!appState.isPaused && appState.simInstance) {
+                    appState.simInstance.update(dt);
+                }
+
+                if (appState.simInstance) {
+                    appState.simInstance.render();
+                    appState.simInstance.renderGraph(appState.graphMetric);
+                }
+
+                document.getElementById('hud-fps').innerText = Math.round(1 / (dt || 0.016));
+                animationFrameId = requestAnimationFrame(loop);
+            }
+
+            animationFrameId = requestAnimationFrame(loop);
+        }
+
+        function togglePlayPause() {
+            appState.isPaused = !appState.isPaused;
+            const playBtnLabel = document.getElementById('sim-play-label');
+            const playBtnIcon = document.querySelector('#sim-play-btn i');
+            if (appState.isPaused) {
+                playBtnLabel.innerText = "RESUME";
+                playBtnIcon.className = "fa-solid fa-play";
+            } else {
+                playBtnLabel.innerText = "PAUSE";
+                playBtnIcon.className = "fa-solid fa-pause";
+            }
+        }
+
+        function resetSimulation() {
+            if (appState.simInstance && appState.simInstance.reset) {
+                appState.simInstance.reset();
+            }
+            appState.isPaused = false;
+            document.getElementById('sim-play-label').innerText = "PAUSE";
+            document.querySelector('#sim-play-btn i').className = "fa-solid fa-pause";
+        }
+
+        function setSpeed(speedVal) {
+            appState.timeSpeed = speedVal;
+            document.querySelectorAll('.speed-btn').forEach(btn => {
+                if (btn.innerText === `${speedVal}x`) {
+                    btn.className = "speed-btn px-2.5 py-1 rounded-lg bg-teal-500/20 text-teal-300 font-bold font-mono";
+                } else {
+                    btn.className = "speed-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white font-mono";
+                }
+            });
+        }
+
+        function setGraphMetric(metric) {
+            appState.graphMetric = metric;
+            document.querySelectorAll('.graph-tab-btn').forEach(btn => {
+                if (btn.innerText.toLowerCase().startsWith(metric)) {
+                    btn.className = "graph-tab-btn px-2.5 py-1 rounded-lg bg-teal-500/20 text-teal-300 font-semibold";
+                } else {
+                    btn.className = "graph-tab-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white";
+                }
+            });
+        }
+
+        function resetParamsToDefault() {
+            const simData = SIMULATIONS.find(s => s.id === appState.activeSimId);
+            if (simData && simData.defaultParams) {
+                initSimEngine(appState.activeSimId);
+            }
+        }
+
+        // ==================== 1. PROJECTILE MOTION SIMULATOR ====================
+        class ProjectileSim {
+            constructor(canvas, graphCanvas, controlsEl) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.graphCanvas = graphCanvas;
+                this.graphCtx = graphCanvas.getContext('2d');
+                
+                this.params = { velocity: 22, angle: 45, gravity: 9.8, drag: 0.05 };
+                this.time = 0;
+                this.x = 0;
+                this.y = 0;
+                this.vx = 0;
+                this.vy = 0;
+                this.trail = [];
+                this.telemetryHistory = [];
+
+                this.setupControls(controlsEl);
+                this.reset();
+            }
+
+            setupControls(container) {
+                container.innerHTML = `
+                    <div class="space-y-1">
+                        <div class="flex justify-between">
+                            <span class="text-slate-300">Launch Speed (v₀)</span>
+                            <span class="font-mono text-teal-300 font-bold" id="val-v0">${this.params.velocity} m/s</span>
+                        </div>
+                        <input type="range" min="5" max="50" value="${this.params.velocity}" class="w-full" oninput="appState.simInstance.params.velocity = +this.value; document.getElementById('val-v0').innerText = this.value + ' m/s'; updateAiContextBadges();">
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between">
+                            <span class="text-slate-300">Launch Angle (θ)</span>
+                            <span class="font-mono text-cyan-300 font-bold" id="val-angle">${this.params.angle}°</span>
+                        </div>
+                        <input type="range" min="5" max="85" value="${this.params.angle}" class="w-full" oninput="appState.simInstance.params.angle = +this.value; document.getElementById('val-angle').innerText = this.value + '°'; updateAiContextBadges();">
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between">
+                            <span class="text-slate-300">Gravity (g)</span>
+                            <span class="font-mono text-yellow-300 font-bold" id="val-gravity">${this.params.gravity} m/s²</span>
+                        </div>
+                        <input type="range" min="1" max="25" step="0.1" value="${this.params.gravity}" class="w-full" oninput="appState.simInstance.params.gravity = +this.value; document.getElementById('val-gravity').innerText = this.value + ' m/s²'; updateAiContextBadges();">
+                    </div>
+                `;
+            }
+
+            reset() {
+                this.time = 0;
+                this.x = 0;
+                this.y = 0;
+                const rad = (this.params.angle * Math.PI) / 180;
+                this.vx = this.params.velocity * Math.cos(rad);
+                this.vy = this.params.velocity * Math.sin(rad);
+                this.trail = [];
+                this.telemetryHistory = [];
+            }
+
+            update(dt) {
+                if (this.y < 0) return; // Landed
+
+                this.time += dt;
+                
+                const v = Math.hypot(this.vx, this.vy);
+                const dragFx = -this.params.drag * this.vx * v;
+                const dragFy = -this.params.drag * this.vy * v;
+
+                const ax = dragFx;
+                const ay = -this.params.gravity + dragFy;
+
+                this.vx += ax * dt;
+                this.vy += ay * dt;
+
+                this.x += this.vx * dt;
+                this.y += this.vy * dt;
+
+                if (this.y < 0) this.y = 0;
+
+                this.trail.push({ x: this.x, y: this.y });
+                this.telemetryHistory.push({ time: this.time, pos: this.y, vel: Math.hypot(this.vx, this.vy), energy: 0.5 * v * v + this.params.gravity * this.y });
+
+                if (appState.challengeActive && this.x >= 45 && this.y === 0) {
+                    document.getElementById('challenge-status').innerText = "PASSED!";
+                    document.getElementById('challenge-status').className = "text-xs font-bold px-3 py-1 rounded-lg bg-teal-500 text-slate-950 shadow-lg";
+                }
+
+                document.getElementById('hud-time').innerText = this.time.toFixed(2);
+                document.getElementById('data-pos').innerText = `${this.x.toFixed(1)}m / ${this.y.toFixed(1)}m`;
+                document.getElementById('data-velocity').innerText = `${Math.hypot(this.vx, this.vy).toFixed(1)} m/s`;
+                document.getElementById('data-energy').innerText = `${(0.5 * (this.vx**2 + this.vy**2) + this.params.gravity * this.y).toFixed(1)} J`;
+                document.getElementById('data-custom').innerText = `Max Y: ${Math.max(...this.trail.map(p => p.y), 0).toFixed(1)}m`;
+            }
+
+            render() {
+                const ctx = this.ctx;
+                const w = this.canvas.width;
+                const h = this.canvas.height;
+
+                ctx.clearRect(0, 0, w, h);
+
+                const scale = w / 70;
+                const originX = 50;
+                const originY = h - 50;
+
+                ctx.strokeStyle = "rgba(255,255,255,0.1)";
+                ctx.lineWidth = 1;
+                for (let gx = 0; gx < w; gx += scale * 10) {
+                    ctx.beginPath();
+                    ctx.moveTo(gx, 0);
+                    ctx.lineTo(gx, h);
+                    ctx.stroke();
+                }
+
+                ctx.strokeStyle = "#0d9488";
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(0, originY);
+                ctx.lineTo(w, originY);
+                ctx.stroke();
+
+                if (appState.challengeActive) {
+                    const targetPx = originX + 45 * scale;
+                    ctx.fillStyle = "rgba(239, 68, 68, 0.4)";
+                    ctx.fillRect(targetPx - 15, originY - 10, 30, 10);
+                    ctx.fillStyle = "#ef4444";
+                    ctx.font = "bold 12px Inter";
+                    ctx.fillText("TARGET (45m)", targetPx - 35, originY - 18);
+                }
+
+                if (this.trail.length > 1) {
+                    ctx.strokeStyle = "#00f2fe";
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    this.trail.forEach((p, idx) => {
+                        const px = originX + p.x * scale;
+                        const py = originY - p.y * scale;
+                        if (idx === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    });
+                    ctx.stroke();
+                }
+
+                const px = originX + this.x * scale;
+                const py = originY - this.y * scale;
+
+                ctx.shadowColor = "#00f2fe";
+                ctx.shadowBlur = 15;
+                ctx.fillStyle = "#38bdf8";
+                ctx.beginPath();
+                ctx.arc(px, py, 10, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+
+            renderGraph(metric) {
+                renderGenericGraph(this.graphCtx, this.graphCanvas, this.telemetryHistory, metric);
+            }
+        }
+
+        // ==================== 2. SIMPLE PENDULUM SIMULATOR ====================
+        class PendulumSim {
+            constructor(canvas, graphCanvas, controlsEl) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.graphCanvas = graphCanvas;
+                this.graphCtx = graphCanvas.getContext('2d');
+
+                this.params = { length: 1.2, mass: 1.0, gravity: 9.8, damping: 0.01, initialAngle: 35 };
+                this.angle = (this.params.initialAngle * Math.PI) / 180;
+                this.angularVel = 0;
+                this.time = 0;
+                this.telemetryHistory = [];
+
+                this.setupControls(controlsEl);
+            }
+
+            setupControls(container) {
+                container.innerHTML = `
+                    <div class="space-y-1">
+                        <div class="flex justify-between">
+                            <span class="text-slate-300">Rod Length (L)</span>
+                            <span class="font-mono text-teal-300 font-bold" id="val-length">${this.params.length} m</span>
+                        </div>
+                        <input type="range" min="0.3" max="2.5" step="0.1" value="${this.params.length}" class="w-full" oninput="appState.simInstance.params.length = +this.value; document.getElementById('val-length').innerText = this.value + ' m'; updateAiContextBadges();">
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between">
+                            <span class="text-slate-300">Gravity (g)</span>
+                            <span class="font-mono text-yellow-300 font-bold" id="val-pend-g">${this.params.gravity} m/s²</span>
+                        </div>
+                        <input type="range" min="1" max="25" step="0.1" value="${this.params.gravity}" class="w-full" oninput="appState.simInstance.params.gravity = +this.value; document.getElementById('val-pend-g').innerText = this.value + ' m/s²'; updateAiContextBadges();">
+                    </div>
+                `;
+            }
+
+            reset() {
+                this.angle = (this.params.initialAngle * Math.PI) / 180;
+                this.angularVel = 0;
+                this.time = 0;
+                this.telemetryHistory = [];
+            }
+
+            update(dt) {
+                this.time += dt;
+                
+                const angularAcc = -(this.params.gravity / this.params.length) * Math.sin(this.angle) - this.params.damping * this.angularVel;
+                this.angularVel += angularAcc * dt;
+                this.angle += this.angularVel * dt;
+
+                const period = 2 * Math.PI * Math.sqrt(this.params.length / this.params.gravity);
+                const linearVel = this.angularVel * this.params.length;
+
+                this.telemetryHistory.push({ time: this.time, pos: this.angle, vel: linearVel, energy: 0.5 * linearVel**2 });
+
+                document.getElementById('hud-time').innerText = this.time.toFixed(2);
+                document.getElementById('data-pos').innerText = `${(this.angle * 180 / Math.PI).toFixed(1)}°`;
+                document.getElementById('data-velocity').innerText = `${linearVel.toFixed(2)} m/s`;
+                document.getElementById('data-energy').innerText = `${(0.5 * linearVel**2).toFixed(2)} J`;
+                document.getElementById('data-custom').innerText = `Period: ${period.toFixed(2)}s`;
+            }
+
+            render() {
+                const ctx = this.ctx;
+                const w = this.canvas.width;
+                const h = this.canvas.height;
+
+                ctx.clearRect(0, 0, w, h);
+
+                const originX = w / 2;
+                const originY = 80;
+                const pixelLength = this.params.length * 120;
+
+                const bobX = originX + pixelLength * Math.sin(this.angle);
+                const bobY = originY + pixelLength * Math.cos(this.angle);
+
+                ctx.fillStyle = "#475569";
+                ctx.fillRect(originX - 40, originY - 10, 80, 10);
+
+                ctx.strokeStyle = "#38bdf8";
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(originX, originY);
+                ctx.lineTo(bobX, bobY);
+                ctx.stroke();
+
+                ctx.shadowColor = "#00f2fe";
+                ctx.shadowBlur = 15;
+                ctx.fillStyle = "#0d9488";
+                ctx.beginPath();
+                ctx.arc(bobX, bobY, 20, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+
+            renderGraph(metric) {
+                renderGenericGraph(this.graphCtx, this.graphCanvas, this.telemetryHistory, metric);
+            }
+        }
+
+        // ==================== 3. PLANETARY ORBIT SIMULATOR ====================
+        class OrbitSim {
+            constructor(canvas, graphCanvas, controlsEl) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.graphCanvas = graphCanvas;
+                this.graphCtx = graphCanvas.getContext('2d');
+
+                this.params = { starMass: 600, velocity: 4.5, distance: 150 };
+                this.setupControls(controlsEl);
+                this.reset();
+            }
+
+            setupControls(container) {
+                container.innerHTML = `
+                    <div class="space-y-1">
+                        <div class="flex justify-between">
+                            <span class="text-slate-300">Star Mass (M)</span>
+                            <span class="font-mono text-teal-300 font-bold" id="val-starmass">${this.params.starMass}</span>
+                        </div>
+                        <input type="range" min="200" max="1500" value="${this.params.starMass}" class="w-full" oninput="appState.simInstance.params.starMass = +this.value; document.getElementById('val-starmass').innerText = this.value; updateAiContextBadges();">
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between">
+                            <span class="text-slate-300">Orbital Speed (v)</span>
+                            <span class="font-mono text-cyan-300 font-bold" id="val-orbvel">${this.params.velocity}</span>
+                        </div>
+                        <input type="range" min="1.0" max="8.0" step="0.1" value="${this.params.velocity}" class="w-full" oninput="appState.simInstance.params.velocity = +this.value; document.getElementById('val-orbvel').innerText = this.value; updateAiContextBadges();">
+                    </div>
+                `;
+            }
+
+            reset() {
+                this.time = 0;
+                this.x = 0;
+                this.y = -this.params.distance;
+                this.vx = this.params.velocity;
+                this.vy = 0;
+                this.trail = [];
+                this.telemetryHistory = [];
+            }
+
+            update(dt) {
+                this.time += dt;
+
+                const r = Math.hypot(this.x, this.y);
+                const force = (this.params.starMass * 100) / (r * r);
+                const ax = -force * (this.x / r);
+                const ay = -force * (this.y / r);
+
+                this.vx += ax * dt;
+                this.vy += ay * dt;
+
+                this.x += this.vx * dt;
+                this.y += this.vy * dt;
+
+                this.trail.push({ x: this.x, y: this.y });
+                if (this.trail.length > 300) this.trail.shift();
+
+                const currentSpeed = Math.hypot(this.vx, this.vy);
+                this.telemetryHistory.push({ time: this.time, pos: r, vel: currentSpeed, energy: 0.5 * currentSpeed**2 - force * r });
+
+                document.getElementById('hud-time').innerText = this.time.toFixed(2);
+                document.getElementById('data-pos').innerText = `r: ${r.toFixed(1)} au`;
+                document.getElementById('data-velocity').innerText = `${currentSpeed.toFixed(2)} km/s`;
+                document.getElementById('data-energy').innerText = `${(0.5 * currentSpeed**2).toFixed(1)} J`;
+                document.getElementById('data-custom').innerText = `Status: ${r > 400 ? 'Escaping' : 'Bound Orbit'}`;
+            }
+
+            render() {
+                const ctx = this.ctx;
+                const w = this.canvas.width;
+                const h = this.canvas.height;
+
+                ctx.clearRect(0, 0, w, h);
+
+                const cx = w / 2;
+                const cy = h / 2;
+
+                ctx.shadowColor = "#f59e0b";
+                ctx.shadowBlur = 25;
+                ctx.fillStyle = "#f59e0b";
+                ctx.beginPath();
+                ctx.arc(cx, cy, 25, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                if (this.trail.length > 1) {
+                    ctx.strokeStyle = "rgba(56, 189, 248, 0.4)";
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    this.trail.forEach((p, idx) => {
+                        if (idx === 0) ctx.moveTo(cx + p.x, cy + p.y);
+                        else ctx.lineTo(cx + p.x, cy + p.y);
+                    });
+                    ctx.stroke();
+                }
+
+                ctx.shadowColor = "#38bdf8";
+                ctx.shadowBlur = 10;
+                ctx.fillStyle = "#38bdf8";
+                ctx.beginPath();
+                ctx.arc(cx + this.x, cy + this.y, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+
+            renderGraph(metric) {
+                renderGenericGraph(this.graphCtx, this.graphCanvas, this.telemetryHistory, metric);
+            }
+        }
+
+        // ==================== 4. DOUBLE SLIT EXPERIMENT ====================
+        class DoubleSlitSim {
+            constructor(canvas, graphCanvas, controlsEl) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.graphCanvas = graphCanvas;
+                this.graphCtx = graphCanvas.getContext('2d');
+
+                this.params = { wavelength: 550, slitDist: 40 };
+                this.time = 0;
+                this.telemetryHistory = [];
+                this.setupControls(controlsEl);
+            }
+
+            setupControls(container) {
+                container.innerHTML = `
+                    <div class="space-y-1">
+                        <div class="flex justify-between">
+                            <span class="text-slate-300">Wavelength (λ)</span>
+                            <span class="font-mono text-teal-300 font-bold" id="val-wave">${this.params.wavelength} nm</span>
+                        </div>
+                        <input type="range" min="400" max="700" value="${this.params.wavelength}" class="w-full" oninput="appState.simInstance.params.wavelength = +this.value; document.getElementById('val-wave').innerText = this.value + ' nm'; updateAiContextBadges();">
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between">
+                            <span class="text-slate-300">Slit Separation (d)</span>
+                            <span class="font-mono text-cyan-300 font-bold" id="val-slit">${this.params.slitDist} μm</span>
+                        </div>
+                        <input type="range" min="15" max="80" value="${this.params.slitDist}" class="w-full" oninput="appState.simInstance.params.slitDist = +this.value; document.getElementById('val-slit').innerText = this.value + ' μm'; updateAiContextBadges();">
+                    </div>
+                `;
+            }
+
+            reset() { this.time = 0; }
+
+            update(dt) {
+                this.time += dt * 3;
+                document.getElementById('hud-time').innerText = this.time.toFixed(2);
+                document.getElementById('data-pos').innerText = `${this.params.slitDist} μm`;
+                document.getElementById('data-velocity').innerText = `${this.params.wavelength} nm`;
+                document.getElementById('data-energy').innerText = `Fringes: Active`;
+                document.getElementById('data-custom').innerText = `Interference: Quantum`;
+            }
+
+            render() {
+                const ctx = this.ctx;
+                const w = this.canvas.width;
+                const h = this.canvas.height;
+
+                ctx.clearRect(0, 0, w, h);
+
+                const slitY1 = h / 2 - this.params.slitDist;
+                const slitY2 = h / 2 + this.params.slitDist;
+                const slitX = 100;
+
+                ctx.fillStyle = "#334155";
+                ctx.fillRect(slitX - 5, 0, 10, slitY1 - 10);
+                ctx.fillRect(slitX - 5, slitY1 + 10, 10, (slitY2 - 10) - (slitY1 + 10));
+                ctx.fillRect(slitX - 5, slitY2 + 10, 10, h - (slitY2 + 10));
+
+                const waveLengthPx = this.params.wavelength / 20;
+                for (let r = 0; r < w - slitX; r += waveLengthPx) {
+                    const alpha = Math.max(0, 1 - r / (w - slitX));
+                    ctx.strokeStyle = `rgba(0, 242, 254, ${alpha * 0.4})`;
+                    ctx.beginPath();
+                    ctx.arc(slitX, slitY1, r + (this.time * 10) % waveLengthPx, -Math.PI / 2, Math.PI / 2);
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.arc(slitX, slitY2, r + (this.time * 10) % waveLengthPx, -Math.PI / 2, Math.PI / 2);
+                    ctx.stroke();
+                }
+
+                const screenX = w - 40;
+                ctx.fillStyle = "#1e293b";
+                ctx.fillRect(screenX, 0, 30, h);
+
+                for (let y = 0; y < h; y += 2) {
+                    const dy1 = y - slitY1;
+                    const dy2 = y - slitY2;
+                    const r1 = Math.hypot(screenX - slitX, dy1);
+                    const r2 = Math.hypot(screenX - slitX, dy2);
+                    const pathDiff = Math.abs(r1 - r2);
+                    const intensity = Math.cos((Math.PI * pathDiff) / waveLengthPx) ** 2;
+
+                    ctx.fillStyle = `rgba(0, 242, 254, ${intensity})`;
+                    ctx.fillRect(screenX, y, 30, 2);
+                }
+            }
+
+            renderGraph(metric) {}
+        }
+
+        // ==================== 5. ELECTRIC FIELD VECTORS ====================
+        class ElectricFieldSim {
+            constructor(canvas, graphCanvas, controlsEl) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.graphCanvas = graphCanvas;
+                this.graphCtx = graphCanvas.getContext('2d');
+
+                this.params = { q1: 5, q2: -5 };
+                this.setupControls(controlsEl);
+                this.reset();
+            }
+
+            setupControls(container) {
+                container.innerHTML = `
+                    <div class="space-y-1">
+                        <div class="flex justify-between">
+                            <span class="text-slate-300">Charge 1 (q₁)</span>
+                            <span class="font-mono text-teal-300 font-bold" id="val-q1">+${this.params.q1} C</span>
+                        </div>
+                        <input type="range" min="-10" max="10" value="${this.params.q1}" class="w-full" oninput="appState.simInstance.params.q1 = +this.value; document.getElementById('val-q1').innerText = this.value + ' C'; updateAiContextBadges();">
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between">
+                            <span class="text-slate-300">Charge 2 (q₂)</span>
+                            <span class="font-mono text-cyan-300 font-bold" id="val-q2">${this.params.q2} C</span>
+                        </div>
+                        <input type="range" min="-10" max="10" value="${this.params.q2}" class="w-full" oninput="appState.simInstance.params.q2 = +this.value; document.getElementById('val-q2').innerText = this.value + ' C'; updateAiContextBadges();">
+                    </div>
+                `;
+            }
+
+            reset() {}
+            update(dt) {
+                document.getElementById('data-pos').innerText = `q1: ${this.params.q1}C`;
+                document.getElementById('data-velocity').innerText = `q2: ${this.params.q2}C`;
+                document.getElementById('data-energy').innerText = `Vector Grid`;
+                document.getElementById('data-custom').innerText = `Coulomb Law`;
+            }
+
+            render() {
+                const ctx = this.ctx;
+                const w = this.canvas.width;
+                const h = this.canvas.height;
+
+                ctx.clearRect(0, 0, w, h);
+
+                const p1 = { x: w * 0.35, y: h / 2, q: this.params.q1 };
+                const p2 = { x: w * 0.65, y: h / 2, q: this.params.q2 };
+
+                const step = 30;
+                for (let x = 20; x < w; x += step) {
+                    for (let y = 20; y < h; y += step) {
+                        let Ex = 0;
+                        let Ey = 0;
+
+                        [p1, p2].forEach(p => {
+                            if (p.q === 0) return;
+                            const dx = x - p.x;
+                            const dy = y - p.y;
+                            const r2 = dx * dx + dy * dy + 100;
+                            const E = (p.q * 50000) / r2;
+                            const r = Math.sqrt(r2);
+                            Ex += E * (dx / r);
+                            Ey += E * (dy / r);
+                        });
+
+                        const angle = Math.atan2(Ey, Ex);
+                        const len = Math.min(15, Math.hypot(Ex, Ey));
+
+                        ctx.strokeStyle = "rgba(56, 189, 248, 0.4)";
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.moveTo(x, y);
+                        ctx.lineTo(x + Math.cos(angle) * len, y + Math.sin(angle) * len);
+                        ctx.stroke();
+                    }
+                }
+
+                [p1, p2].forEach(p => {
+                    ctx.shadowColor = p.q >= 0 ? "#ef4444" : "#38bdf8";
+                    ctx.shadowBlur = 15;
+                    ctx.fillStyle = p.q >= 0 ? "#ef4444" : "#38bdf8";
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 16, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+
+                    ctx.fillStyle = "#ffffff";
+                    ctx.font = "bold 14px Inter";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText(p.q >= 0 ? `+${p.q}` : `${p.q}`, p.x, p.y);
+                });
+            }
+
+            renderGraph() {}
+        }
+
+        // ==================== 6. IDEAL GAS KINETICS ====================
+        class IdealGasSim {
+            constructor(canvas, graphCanvas, controlsEl) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.graphCanvas = graphCanvas;
+                this.graphCtx = graphCanvas.getContext('2d');
+
+                this.params = { temperature: 300, particles: 50 };
+                this.particles = [];
+                this.setupControls(controlsEl);
+                this.reset();
+            }
+
+            setupControls(container) {
+                container.innerHTML = `
+                    <div class="space-y-1">
+                        <div class="flex justify-between">
+                            <span class="text-slate-300">Temperature (T)</span>
+                            <span class="font-mono text-teal-300 font-bold" id="val-temp">${this.params.temperature} K</span>
+                        </div>
+                        <input type="range" min="100" max="800" value="${this.params.temperature}" class="w-full" oninput="appState.simInstance.params.temperature = +this.value; document.getElementById('val-temp').innerText = this.value + ' K'; appState.simInstance.updateSpeeds(); updateAiContextBadges();">
+                    </div>
+                `;
+            }
+
+            reset() {
+                this.particles = [];
+                for (let i = 0; i < this.params.particles; i++) {
+                    this.particles.push({
+                        x: Math.random() * 300 + 50,
+                        y: Math.random() * 200 + 50,
+                        vx: (Math.random() - 0.5) * 4,
+                        vy: (Math.random() - 0.5) * 4
+                    });
+                }
+            }
+
+            updateSpeeds() {
+                const speedFactor = Math.sqrt(this.params.temperature / 300);
+                this.particles.forEach(p => {
+                    const angle = Math.atan2(p.vy, p.vx);
+                    p.vx = Math.cos(angle) * 3 * speedFactor;
+                    p.vy = Math.sin(angle) * 3 * speedFactor;
+                });
+            }
+
+            update(dt) {
+                const w = this.canvas.width;
+                const h = this.canvas.height;
+
+                this.particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    if (p.x < 20 || p.x > w - 20) p.vx *= -1;
+                    if (p.y < 20 || p.y > h - 20) p.vy *= -1;
+                });
+
+                const pressure = Math.round(this.params.temperature * 0.45);
+                document.getElementById('data-pos').innerText = `${this.params.temperature} K`;
+                document.getElementById('data-velocity').innerText = `${(Math.sqrt(this.params.temperature) * 15).toFixed(0)} m/s`;
+                document.getElementById('data-energy').innerText = `${pressure} kPa`;
+                document.getElementById('data-custom').innerText = `P·V = N·k·T`;
+            }
+
+            render() {
+                const ctx = this.ctx;
+                const w = this.canvas.width;
+                const h = this.canvas.height;
+
+                ctx.clearRect(0, 0, w, h);
+
+                ctx.strokeStyle = "#0d9488";
+                ctx.lineWidth = 4;
+                ctx.strokeRect(15, 15, w - 30, h - 30);
+
+                this.particles.forEach(p => {
+                    ctx.shadowColor = "#00f2fe";
+                    ctx.shadowBlur = 6;
+                    ctx.fillStyle = "#38bdf8";
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                });
+            }
+
+            renderGraph() {}
+        }
+
+        // UNIVERSAL TELEMETRY GRAPH PLOTTER
+        function renderGenericGraph(ctx, canvas, history, metric) {
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            if (!history || history.length < 2) return;
+
+            ctx.strokeStyle = "#1e293b";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, h / 2);
+            ctx.lineTo(w, h / 2);
+            ctx.stroke();
+
+            const values = history.map(d => d[metric] || 0);
+            const maxVal = Math.max(...values.map(Math.abs), 1);
+
+            ctx.strokeStyle = "#00f2fe";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+
+            const step = w / Math.max(history.length, 50);
+            history.forEach((d, idx) => {
+                const x = idx * step;
+                const val = d[metric] || 0;
+                const y = h / 2 - (val / maxVal) * (h / 2 - 20);
+                if (idx === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+        }
+
+        function renderLearnArticles() {
+            const container = document.getElementById('learn-articles-container');
+            if (!container) return;
+
+            container.innerHTML = SIMULATIONS.map(sim => `
+                <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-0.5 rounded-full bg-teal-500/10 text-teal-300 text-[10px] font-semibold">${sim.category.toUpperCase()}</span>
+                        <span class="text-xs text-slate-500">Theoretical Concept</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white">${sim.name}</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">${sim.desc}</p>
+                    <div class="p-3 rounded-xl bg-slate-950 font-mono text-xs text-cyan-300 border border-slate-800">
+                        ${sim.equations}
+                    </div>
+                    <div class="pt-2 flex justify-between items-center">
+                        <button onclick="openAiAssistant('Explain the physics of ${sim.name}')" class="text-xs font-semibold text-cyan-400 hover:underline">
+                            <i class="fa-solid fa-robot mr-1"></i> Ask AI Tutor
+                        </button>
+                        <button onclick="launchSimulation('${sim.id}')" class="px-4 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs flex items-center space-x-2">
+                            <span>EXPERIMENT WITH IT</span>
+                            <i class="fa-solid fa-flask"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
